@@ -19,7 +19,7 @@
   --safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
 body{font:13px/1.35 Inter,system-ui,sans-serif;color:var(--ui-text);background:var(--canvas);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .brush{font-family:'Rubik Wet Paint','Impact',sans-serif;font-weight:400;color:var(--cobalt);line-height:.86;letter-spacing:-.01em}
@@ -41,7 +41,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---------- layout ---------- */
 .app{position:fixed;top:var(--top);left:0;right:0;bottom:calc(var(--tab) + var(--safe-b));display:flex}
 .panel{display:none;background:var(--ui-bg);overflow:auto;flex:none}
-.canvas{flex:1;position:relative;overflow:auto;overscroll-behavior:contain;
+.canvas{flex:1;position:relative;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
   background-color:var(--canvas);
   background-image:radial-gradient(#d6d6d6 1px,transparent 1px);background-size:20px 20px}
 .stage{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:22px 20px 60px}
@@ -162,7 +162,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .cursor span{display:inline-block;margin:-2px 0 0 12px;color:#fff;font:600 11.5px/1 Inter;padding:4px 7px;border-radius:10px 10px 10px 2px;white-space:nowrap}
 
 /* ---------- toast ---------- */
-.toast{position:fixed;left:50%;bottom:calc(var(--tab) + var(--safe-b) + 14px);transform:translate(-50%,20px);background:#1E1E1E;color:#fff;padding:10px 14px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:calc(100vw - 32px);text-align:center}
+.pager{position:fixed;left:50%;bottom:calc(var(--tab) + var(--safe-b) + 12px);transform:translateX(-50%);display:flex;align-items:center;background:#1E1E1E;color:#fff;border-radius:22px;box-shadow:0 4px 16px rgba(0,0,0,.25);z-index:25;padding:3px}
+.pager button{width:40px;height:38px;border-radius:19px;display:grid;place-items:center;color:#fff}
+.pager button:active{background:#3a3a3a}
+.pager span{font-size:12.5px;font-weight:500;padding:0 6px;min-width:118px;text-align:center;white-space:nowrap}
+.pager span small{color:#9a9a9a;margin-left:5px}
+.toast{position:fixed;left:50%;bottom:calc(var(--tab) + var(--safe-b) + 66px);transform:translate(-50%,20px);background:#1E1E1E;color:#fff;padding:10px 14px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:calc(100vw - 32px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- share dialog ---------- */
@@ -192,6 +197,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .toolbar button:hover{background:var(--ui-hover)}
   .toolbar button.on{background:var(--figma-blue);color:#fff}
   .toast{bottom:84px}
+  .pager{display:none}
   .sheet,.scrim{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -303,6 +309,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
       </div>
     </div>
     <div class="toolbar" id="toolbar"></div>
+    <div class="pager" id="pager">
+      <button id="prevBtn" aria-label="Предыдущий фрейм"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span id="pagerLabel"></span>
+      <button id="nextBtn" aria-label="Следующий фрейм"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
   </main>
 
   <aside class="panel right" id="rightPanel"></aside>
@@ -469,6 +480,7 @@ function go(id){
   document.querySelectorAll('.frame').forEach(f=>f.classList.toggle('on', f.dataset.page===id));
   $('#pageName').textContent = p.locked ? '🔒 ' + p.frame : p.name;
   $('#frameName').textContent = 'iPhone 15 Pro — ' + p.frame;
+  $('#pagerLabel').innerHTML = esc(p.locked ? '🔒 ' + p.frame : p.name) + `<small>${idx+1}/${PAGES.length}</small>`;
   renderPins(); renderPanels();
   if (sheetKey==='pages') closeSheet();
   $('#canvas').scrollTo({top:0});
@@ -529,10 +541,17 @@ document.addEventListener('click', e=>{
 $('#scrim').onclick = closeSheet; $('#sheetClose').onclick = closeSheet;
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeSheet(); if(e.key==='ArrowRight') step(1); if(e.key==='ArrowLeft') step(-1); });
 
-/* swipe между фреймами */
-let sx=null, sy=null;
-$('#canvas').addEventListener('touchstart', e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; }, {passive:true});
-$('#canvas').addEventListener('touchend', e=>{ if(sx===null) return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5) step(dx<0?1:-1); sx=null; });
+/* swipe между фреймами.
+   В Telegram и других встроенных браузерах свайп вправо закрывает окно,
+   поэтому горизонтальные жесты гасим сами, а назад есть кнопка ‹ в пейджере. */
+let sx=null, sy=null, horiz=false;
+const cv=$('#canvas');
+cv.addEventListener('touchstart', e=>{ const t=e.touches[0]; sx = t.clientX < 24 ? null : t.clientX; sy=t.clientY; horiz=false; }, {passive:true});
+cv.addEventListener('touchmove', e=>{ if(sx===null) return; const t=e.touches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+  if(!horiz && Math.abs(dx)>8 && Math.abs(dx)>Math.abs(dy)) horiz=true;
+  if(horiz && e.cancelable) e.preventDefault(); }, {passive:false});
+cv.addEventListener('touchend', e=>{ if(sx===null) return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5) step(dx<0?1:-1); sx=null; horiz=false; });
+$('#prevBtn').onclick=()=>step(-1); $('#nextBtn').onclick=()=>step(1);
 
 /* ================= INIT ================= */
 $('#avatars').innerHTML = av('me') + av('jem') + av('luba') + av('org');
@@ -540,7 +559,7 @@ $('#cmCount').textContent = COMMENTS.length;
 addCursor('me'); addCursor('jem');
 go(PAGES.some(p=>'#'+p.id===location.hash) ? location.hash.slice(1) : 'cover');
 wander(); setInterval(wander, 3200);
-setTimeout(()=>toast(matchMedia('(min-width:900px)').matches ? 'Страницы — слева, стрелки ← → листают фреймы' : 'Листай фреймы свайпом или через «Страницы»'), 900);
+setTimeout(()=>toast(matchMedia('(min-width:900px)').matches ? 'Страницы — слева, стрелки ← → листают фреймы' : 'Листай фреймы кнопками ‹ › внизу'), 900);
 </script>
 </body>
 </html>
