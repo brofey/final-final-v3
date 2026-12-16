@@ -278,14 +278,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
             </div>
             <div class="date cr">26–27.12<small>время пришлём</small></div>
             <div class="grid cr-s">
-              <div>Где: <i>адрес в личке</i></div>
+              <div id="whereCell">Где: <i>адрес в личке</i></div>
               <div>Охрана: <i>Джем</i></div>
               <div>Дресс-код: <i>необязателен</i></div>
               <div>Регистрация: <i>вытяни карту</i></div>
               <div class="w">Тематика: <i>XXV Международный фестиваль дизайна</i></div>
             </div>
             <div class="strip cr-s"><i>✦</i> i'm feeling XXV <i>✦</i></div>
-            <div class="cta"><a class="btn" id="chatBtn" href="https://t.me/+lREbN2z2j4diMzgy" target="_blank" rel="noopener">Приду ✓ в чат гостей</a></div>
+            <div class="cta"><a class="btn" id="chatBtn" href="#" target="_blank" rel="noopener">Приду ✓ в чат гостей</a></div>
           </div>
         </section>
 
@@ -353,7 +353,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 // Ссылка «в личку» оргкомитету, например 'https://t.me/username'. Пусто — покажется тост.
 const DM_LINK = 'https://t.me/kotefey';
 // Чат гостей: «Приду» ведёт сюда
-const CHAT_LINK = 'https://t.me/+lREbN2z2j4diMzgy';
+const CHAT_LINK = atob('aHR0cHM6Ly90Lm1lLytsUkViTjJ6Mmo0ZGlNemd5'); // чат гостей (не светим ссылку в исходнике)
 
 const PAGES = [
   {id:'cover',    name:'Cover',          frame:'Cover'},
@@ -435,9 +435,10 @@ function hashColor(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;retu
 const qc = qs.get('c');
 const guestColor = qc && /^[0-9a-f]{6}$/i.test(qc) ? '#'+qc : hashColor(guestRaw);
 // ?guest=Борис → гость видит свою аватарку. Ключи: имя без пробелов, регистр не важен.
-const GUEST_KEYS = {'настя':'nastya','люба':'luba','борис':'boris','эля':'elya','денис':'denis','даник':'danik','маша':'masha','алина':'alina','настяшу':'nastyashu','лиза':'liza','эляozon':'elyaozon','эляозон':'elyaozon','эля2':'elyaozon','женя':'org'};
+const GUEST_KEYS = {'даша':'dasha','дашка':'dasha','настя':'nastya','люба':'luba','борис':'boris','эля':'elya','денис':'denis','даник':'danik','маша':'masha','алина':'alina','настяшу':'nastyashu','лиза':'liza','эляozon':'elyaozon','эляозон':'elyaozon','эля2':'elyaozon','женя':'org'};
 const guestKey = GUEST_KEYS[guestRaw.toLowerCase().replace(/[\s_-]/g,'').replace(/ё/g,'е')] || null;
 const guestName = guestKey ? PEOPLE[guestKey].name : guestRaw;
+const IS_DASHA = guestKey === 'dasha';
 PEOPLE.me = {name:guestName, color:guestColor, ch:guestName[0].toUpperCase(), img: guestKey ? PEOPLE[guestKey].img : null};
 
 /* ================= HELPERS ================= */
@@ -466,7 +467,7 @@ const html = {
   comments: () => COMMENTS.map((c,i) => { const p=PEOPLE[c.who]; return `<div class="cm" data-cm="${i}">${av(c.who)}<div><b>${esc(p.name)}</b><small>${c.t}</small><p>${esc(c.text)}</p></div></div>`}).join(''),
   share: () => `<div class="dlg">
       <div class="who">${av('me')}<div><b>${esc(guestName)}</b> <em>(вы)</em><small>приглашены в файл</small></div><em>может приходить</em></div>
-      <a class="bigbtn" href="${CHAT_LINK}" target="_blank" rel="noopener">Приду! Вступить в чат гостей</a>
+      <a class="bigbtn" href="${IS_DASHA ? DM_LINK : CHAT_LINK}" target="_blank" rel="noopener">${IS_DASHA ? 'Приду! Написать Жене' : 'Приду! Вступить в чат гостей'}</a>
       <p style="margin-bottom:10px">26–27.12.2026 · время пришлём в чат, адрес — в личку <a href="${DM_LINK}" target="_blank" rel="noopener">@kotefey</a></p>
       ${CREW.filter(k=>k!==guestKey).map(k=>{const p=PEOPLE[k];return `<div class="who">${av(k)}<div><b>${esc(p.name)}</b><small>${esc(p.role||'')}</small></div><em>${esc(p.acc||'может приходить')}</em></div>`}).join('')}
     </div>`,
@@ -666,6 +667,13 @@ $('#avatars').innerHTML = av('me') + av('org') + av('jem') + `<span class="av mo
 $('#cmCount').textContent = COMMENTS.length;
 go(PAGES.some(p=>'#'+p.id===location.hash) ? location.hash.slice(1) : 'cover');
 
+// Даша: свой текст, никаких ссылок на чат гостей (там спойлеры)
+$('#chatBtn').href = IS_DASHA ? DM_LINK : CHAT_LINK;
+if (IS_DASHA) {
+  $('#chatBtn').textContent = 'Приду ✓';
+  $('#whereCell').innerHTML = 'Где: <i>у нас дома 🏠</i>';
+  setTimeout(()=>toast('С днём рождения, Даша! 🎉 Это твой фестиваль'), 900);
+} else
 setTimeout(()=>toast(matchMedia('(min-width:900px)').matches ? 'Страницы — слева, стрелки ← → листают фреймы' : 'Листай фреймы кнопками ‹ › внизу'), 900);
 </script>
 </body>
