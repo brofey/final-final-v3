@@ -40,7 +40,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .filename span{font-size:11px;color:var(--ui-muted)}
 .avatars{display:flex}
 .av{width:26px;height:26px;border-radius:50%;border:2px solid #fff;margin-left:-7px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;overflow:hidden;position:relative;flex:none}
-.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.45);transform-origin:50% 48%}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.av img.zoom{transform:scale(1.45);transform-origin:50% 48%}
+.av.more{background:#E6E6E6!important;color:#444;font-size:10px}
 .share{background:var(--figma-blue);color:#fff;font-weight:600;border-radius:6px;padding:6px 12px;white-space:nowrap}
 .share:hover{filter:brightness(.95)}
 .zoom{display:none;color:var(--ui-muted);font-size:12px;padding:0 6px}
@@ -358,9 +360,20 @@ const PAGES = [
 ];
 
 const PEOPLE = {
-  jem:   {name:'Джем', color:'#E8701F', img:'img/jem-party.jpg', ch:'Д'},
-  org:   {name:'Оргкомитет', color:'#0A35A0', ch:'О'},
-  luba:  {name:'Люба', color:'#9747FF', ch:'Л'},
+  jem:   {name:'Джем', color:'#E8701F', img:'img/jem-party.jpg', ch:'Д', zoom:true, role:'art director / security', acc:'гав'},
+  org:   {name:'Женя', color:'#0A35A0', ch:'Ж', img:'img/avatars/zhenya.jpg', role:'генеральный продюсер', acc:'owner'},
+  luba:  {name:'Люба', color:'#9747FF', ch:'Л', img:'img/avatars/luba.jpg', role:'сопродюсер, позвоночник фестиваля', acc:'can edit'},
+  dasha: {name:'Даша', color:'#E8701F', ch:'Д', img:'img/avatars/dasha.jpg', role:'хедлайнер', acc:'не видит этот файл 🙈'},
+  nastya:{name:'Настя', color:'#14AE5C', ch:'Н', img:'img/avatars/nastya.jpg', role:'лучшая подруга'},
+  boris: {name:'Борис', color:'#0D99FF', ch:'Б', img:'img/avatars/boris.jpg', role:'в группе с Элей'},
+  elya:  {name:'Эля', color:'#F24822', ch:'Э', img:'img/avatars/elya.jpg', role:'в группе с Борисом'},
+  denis: {name:'Денис', color:'#1B1B2E', ch:'Д', img:'img/avatars/denis.jpg', role:'лысый v2'},
+  danik: {name:'Даник', color:'#E8701F', ch:'Д', img:'img/avatars/danik.jpg', role:'Драник'},
+  masha: {name:'Маша', color:'#FF24BD', ch:'М', img:'img/avatars/masha.jpg', role:'универ'},
+  alina: {name:'Алина', color:'#00B5CE', ch:'А', img:'img/avatars/alina.jpg', role:'Ozon team'},
+  nastyashu:{name:'Настя ШУ', color:'#9747FF', ch:'Н', img:'img/avatars/nastya-shu.jpg', role:'гость'},
+  liza:  {name:'Лиза', color:'#14AE5C', ch:'Л', img:'img/avatars/liza.jpg', role:'Ozon team'},
+  elyaozon:{name:'Эля', color:'#0D99FF', ch:'Э', img:'img/avatars/elya-ozon.jpg', role:'Ozon team'},
   client:{name:'Клиент', color:'#8A8A8A', ch:'К'},
 };
 
@@ -419,12 +432,16 @@ const CURSOR_COLORS = ['#0D99FF','#14AE5C','#E8701F','#9747FF','#F24822','#0A35A
 function hashColor(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return CURSOR_COLORS[h%CURSOR_COLORS.length]}
 const qc = qs.get('c');
 const guestColor = qc && /^[0-9a-f]{6}$/i.test(qc) ? '#'+qc : hashColor(guestName);
-PEOPLE.me = {name:guestName, color:guestColor, ch:guestName[0].toUpperCase()};
+// ?guest=Борис → гость видит свою аватарку. Ключи: имя без пробелов, регистр не важен.
+const GUEST_KEYS = {'настя':'nastya','люба':'luba','борис':'boris','эля':'elya','денис':'denis','даник':'danik','маша':'masha','алина':'alina','настяшу':'nastyashu','лиза':'liza','эляozon':'elyaozon','эляозон':'elyaozon','эля2':'elyaozon','женя':'org'};
+const guestKey = GUEST_KEYS[guestName.toLowerCase().replace(/[\s_-]/g,'').replace(/ё/g,'е')] || null;
+PEOPLE.me = {name:guestName, color:guestColor, ch:guestName[0].toUpperCase(), img: guestKey ? PEOPLE[guestKey].img : null};
 
 /* ================= HELPERS ================= */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function av(key){const p=PEOPLE[key];return `<span class="av" style="background:${p.color}">${esc(p.ch)}${p.img?`<img src="${p.img}" alt="" onerror="this.remove()">`:''}</span>`}
+function av(key){const p=PEOPLE[key];return `<span class="av" style="background:${p.color}">${esc(p.ch)}${p.img?`<img src="${p.img}" alt=""${p.zoom?' class="zoom"':''} onerror="this.remove()">`:''}</span>`}
+const CREW = ['org','luba','jem','dasha','nastya','boris','elya','denis','danik','masha','alina','nastyashu','liza','elyaozon'];
 let toastT;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 function dm(){ if(DM_LINK) window.open(DM_LINK,'_blank','noopener'); else toast('Напиши оргкомитету в личку — там всё расскажем'); }
@@ -446,11 +463,9 @@ const html = {
   comments: () => COMMENTS.map((c,i) => { const p=PEOPLE[c.who]; return `<div class="cm" data-cm="${i}">${av(c.who)}<div><b>${esc(p.name)}</b><small>${c.t}</small><p>${esc(c.text)}</p></div></div>`}).join(''),
   share: () => `<div class="dlg">
       <div class="who">${av('me')}<div><b>${esc(guestName)}</b> <em>(вы)</em><small>приглашены в файл</small></div><em>может приходить</em></div>
-      <div class="who">${av('org')}<div><b>Оргкомитет</b><small>генеральный продюсер</small></div><em>owner</em></div>
-      <div class="who">${av('luba')}<div><b>Люба</b><small>сопродюсер, позвоночник</small></div><em>can edit</em></div>
-      <div class="who">${av('jem')}<div><b>Джем</b><small>art director / security</small></div><em>гав</em></div>
       <button class="bigbtn" data-dm>Ответить оргкомитету в личку</button>
-      <p>26–27.12.2026 · время и адрес пришлём в личку</p>
+      <p style="margin-bottom:10px">26–27.12.2026 · время и адрес пришлём в личку</p>
+      ${CREW.filter(k=>k!==guestKey).map(k=>{const p=PEOPLE[k];return `<div class="who">${av(k)}<div><b>${esc(p.name)}</b><small>${esc(p.role||'')}</small></div><em>${esc(p.acc||'может приходить')}</em></div>`}).join('')}
     </div>`,
 };
 const TITLES = {pages:'Страницы', layers:'Слои', props:'Свойства', versions:'История версий', comments:'Комментарии', share:'Доступ к файлу'};
@@ -644,7 +659,7 @@ cv.addEventListener('touchend', e=>{ if(sx===null) return; const dx=e.changedTou
 $('#prevBtn').onclick=()=>step(-1); $('#nextBtn').onclick=()=>step(1);
 
 /* ================= INIT ================= */
-$('#avatars').innerHTML = av('me') + av('jem') + av('luba') + av('org');
+$('#avatars').innerHTML = av('me') + av('org') + av('jem') + `<span class="av more" data-open="share">+${CREW.length-2}</span>`;
 $('#cmCount').textContent = COMMENTS.length;
 go(PAGES.some(p=>'#'+p.id===location.hash) ? location.hash.slice(1) : 'cover');
 
