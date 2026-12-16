@@ -107,10 +107,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ptabs button.on{background:var(--ui-hover);color:var(--ui-text)}
 
 /* ---------- frames: ризограф, две краски, карандаш (scale with container width) ---------- */
-.frame{container-type:inline-size;position:relative;width:100%;aspect-ratio:393/852;background:#FAE1BE url(img/paper-web.jpg) 0 0/100% auto repeat-y;overflow:hidden;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.1),0 10px 30px rgba(0,0,0,.08);color:var(--cobalt);display:none}
+.frame{container-type:inline-size;position:relative;width:100%;background:#FAE1BE url(img/paper-web.jpg) 0 0/100% auto repeat-y;overflow:hidden;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.1),0 10px 30px rgba(0,0,0,.08);color:var(--cobalt);display:none}
 .frame.on{display:block;animation:fin .25s ease}
 @keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.f-in{position:absolute;inset:7cqw 6cqw 6cqw;display:flex;flex-direction:column;z-index:3}
+.f-in{position:relative;padding:7cqw 6cqw 8cqw;display:flex;flex-direction:column;z-index:3}
 .h1{font-family:'Balsamiq Sans',sans-serif;font-weight:700;font-size:16.6cqw;line-height:.95;letter-spacing:-.35cqw;text-align:center;white-space:nowrap}
 .h2{font-family:'Balsamiq Sans',sans-serif;font-weight:700;font-size:12.5cqw;line-height:1;letter-spacing:-.25cqw}
 .subrow{display:flex;justify-content:space-between;align-items:flex-start;margin-top:3cqw}
@@ -121,7 +121,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .scene{position:relative;margin:2cqw -6cqw 0}
 .scene img{display:block;width:100%;-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 92%,transparent)}
 .lbl{position:absolute;font-family:'Caveat',cursive;font-weight:700;color:var(--orange);font-size:5.6cqw;line-height:1;white-space:nowrap}
-.date{font-family:'Balsamiq Sans',sans-serif;font-weight:700;font-size:18cqw;line-height:1;letter-spacing:-.4cqw;text-align:right;margin-top:1cqw}
+.date{font-family:'Balsamiq Sans',sans-serif;font-weight:700;font-size:18cqw;line-height:1;letter-spacing:-.4cqw;text-align:right;margin-top:8cqw}
 .date small{display:block;font-family:'Caveat',cursive;font-size:5.6cqw;letter-spacing:0;color:var(--orange);margin-top:-1cqw}
 .grid{display:grid;grid-template-columns:1fr 1fr;border:.45cqw solid var(--cobalt);margin-top:3cqw}
 .grid div{padding:1.3cqw 2cqw 1.6cqw;border-right:.45cqw solid var(--cobalt);border-bottom:.45cqw solid var(--cobalt);font-family:'Caveat',cursive;font-weight:700;font-size:4.15cqw;line-height:1.05;white-space:nowrap}
@@ -258,7 +258,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
   <main class="canvas" id="canvas">
     <div class="stage">
-      <div class="frame-label"><b id="frameName">iPhone 15 Pro — Cover</b><span>393 × 852</span></div>
+      <div class="frame-label"><b id="frameName">iPhone 15 Pro — Cover</b><span id="frameSize">393 × Hug</span></div>
       <div class="frame-wrap" id="frameWrap">
 
         <!-- ===== COVER ===== -->
@@ -271,8 +271,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
             </div>
             <div class="scene">
               <img src="img/party-web.jpg" alt="Друзья за праздничным столом, Даша в центре с бокалом, Женя и Джем под столом">
-              <div class="lbl cr-s" style="left:9%;bottom:-1%">↑ генпродюсер</div>
-              <div class="lbl cr-s" style="left:60%;bottom:10%">← охрана</div>
+              <div class="lbl cr-s" style="right:63.5%;bottom:-6%">генпродюсер ↑</div>
+              <div class="lbl cr-s" style="left:56%;bottom:-6%">↑ охрана</div>
             </div>
             <div class="date cr">26–27.12<small>время пришлём</small></div>
             <div class="grid cr-s">
@@ -287,27 +287,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
           </div>
         </section>
 
-        <!-- ===== PROGRAM ===== -->
-        <section class="frame" data-page="program">
-          <svg class="star cr-s" style="right:8cqw;top:9cqw;transform:rotate(12deg)" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.7 6.4 6.8.6-5.2 4.5 1.6 6.7L12 17.1l-5.9 3.6 1.6-6.7-5.2-4.5 6.8-.6z" fill="none" stroke="#E8701F" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          <div class="f-in">
-            <div class="num cr-s">01</div>
-            <div class="h2 cr">Программа</div>
-            <div class="status cr-s">Not ready for dev</div>
-            <div class="days cr-s">
-              <div class="day"><b>26.12</b><small>день 1 · открытие</small><div class="line"></div><div class="line" style="width:70%"></div><div class="line" style="width:85%"></div></div>
-              <div class="day"><b>27.12</b><small>день 2 · хедлайнер</small><div class="line" style="width:80%"></div><div class="line"></div><div class="line" style="width:60%"></div></div>
-            </div>
-            <div class="memo cr-s">Тайминг на финальном согласовании у клиента. Пришлём в личку, как только утвердят v4.</div>
-            <div class="crop" style="background-size:210% auto;background-position:50% 0%"></div>
-          </div>
-        </section>
-
         <!-- ===== DRESS CODE ===== -->
         <section class="frame" data-page="dress">
           <svg class="star cr-s" style="left:70cqw;top:30cqw;transform:rotate(-10deg)" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.7 6.4 6.8.6-5.2 4.5 1.6 6.7L12 17.1l-5.9 3.6 1.6-6.7-5.2-4.5 6.8-.6z" fill="none" stroke="#E8701F" stroke-width="1.6" stroke-linejoin="round"/></svg>
           <div class="f-in">
-            <div class="num cr-s">02</div>
+            <div class="num cr-s">01</div>
             <div class="h2 cr">Дресс-код</div>
             <div class="big-no cr"><s>обязателен</s><br>необязателен</div>
             <div class="note cr-s">Приходи в чём удобно. Но кобальт и оранжевый засчитываются — это палитра фестиваля:</div>
@@ -324,27 +308,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
         <section class="frame" data-page="route">
           <svg class="star cr-s" style="right:9cqw;top:52cqw;transform:rotate(18deg)" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.7 6.4 6.8.6-5.2 4.5 1.6 6.7L12 17.1l-5.9 3.6 1.6-6.7-5.2-4.5 6.8-.6z" fill="none" stroke="#E8701F" stroke-width="1.6" stroke-linejoin="round"/></svg>
           <div class="f-in">
-            <div class="num cr-s">03</div>
+            <div class="num cr-s">02</div>
             <div class="h2 cr">Как<br>добраться</div>
             <div class="redact cr-s"><mark>ул. Секретная</mark>, д. <mark>25</mark><br>подъезд <mark>XX</mark>, этаж <mark>V</mark></div>
             <div class="note cr-s">Адрес — в личке у оргкомитета. Охраняется службой безопасности фестиваля (Джем).</div>
             <div class="cta" style="justify-content:flex-start"><button class="btn" data-dm>Спросить адрес</button></div>
             <div class="crop" style="background-size:320% auto;background-position:58% 100%"></div>
-          </div>
-        </section>
-
-        <!-- ===== SURPRISE ===== -->
-        <section class="frame locked" data-page="surprise">
-          <div class="f-in">
-            <div class="num">🔒</div>
-            <div class="h2">Сюрприз</div>
-            <div class="days"><div class="day"><div class="line"></div><div class="line"></div></div><div class="day"><div class="line"></div><div class="line"></div></div></div>
-            <div class="memo">тут очень секретные вещи, которые никто не должен прочитать</div>
-            <div class="crop" style="background-size:200% auto;background-position:50% 30%"></div>
-            <div class="lockbox">
-              <div class="h2 cr">LOCKED</div>
-              <p class="cr-s">Opacity для Даши: 0%.<br>Гостям — подробности в личке.</p>
-            </div>
           </div>
         </section>
 
@@ -384,10 +353,8 @@ const DM_LINK = '';
 
 const PAGES = [
   {id:'cover',    name:'Cover',          frame:'Cover'},
-  {id:'program',  name:'Программа',      frame:'Программа'},
   {id:'dress',    name:'Дресс-код',      frame:'Дресс-код'},
   {id:'route',    name:'Как добраться',  frame:'Как добраться'},
-  {id:'surprise', name:'🔒 СЮРПРИЗ — Даше не показывать', frame:'СЮРПРИЗ', locked:true},
 ];
 
 const PEOPLE = {
@@ -399,13 +366,10 @@ const PEOPLE = {
 
 // Комменты-пины: x/y в % от фрейма
 const COMMENTS = [
-  {page:'cover',   who:'jem',    t:'2 мин', text:'гав. одобряю', x:60, y:41},
+  {page:'cover',   who:'jem',    t:'2 мин', text:'гав. одобряю', x:58, y:44.5},
   {page:'cover',   who:'client', t:'5 мин', text:'А можно день рождения поярче?', x:62, y:26},
-  {page:'program', who:'luba',   t:'1 ч',   text:'Кресло со спинкой — мне. Я позвоночник фестиваля.', x:80, y:30},
-  {page:'program', who:'client', t:'3 ч',   text:'Сделайте вау, но мы не знаем как', x:18, y:80},
   {page:'dress',   who:'jem',    t:'вчера', text:'я пойду в шерсти', x:82, y:22},
   {page:'route',   who:'jem',    t:'вчера', text:'охраняю адрес. гав.', x:75, y:52},
-  {page:'surprise',who:'org',    t:'сейчас',text:'Даша, закрой вкладку 🙂', x:70, y:20},
 ];
 
 const LAYERS = [
