@@ -285,7 +285,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
               <div class="w">Тематика: <i>XXV Международный фестиваль дизайна</i></div>
             </div>
             <div class="strip cr-s"><i>✦</i> i'm feeling XXV <i>✦</i></div>
-            <div class="cta"><button class="btn" data-open="share">Приду ✓</button></div>
+            <div class="cta"><a class="btn" id="chatBtn" href="https://t.me/+lREbN2z2j4diMzgy" target="_blank" rel="noopener">Приду ✓ в чат гостей</a></div>
           </div>
         </section>
 
@@ -352,6 +352,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ================= НАСТРОЙКИ ================= */
 // Ссылка «в личку» оргкомитету, например 'https://t.me/username'. Пусто — покажется тост.
 const DM_LINK = 'https://t.me/kotefey';
+// Чат гостей: «Приду» ведёт сюда
+const CHAT_LINK = 'https://t.me/+lREbN2z2j4diMzgy';
 
 const PAGES = [
   {id:'cover',    name:'Cover',          frame:'Cover'},
@@ -371,7 +373,7 @@ const PEOPLE = {
   danik: {name:'Даник', color:'#E8701F', ch:'Д', img:'img/avatars/danik.jpg', role:'Драник'},
   masha: {name:'Маша', color:'#FF24BD', ch:'М', img:'img/avatars/masha.jpg', role:'универ'},
   alina: {name:'Алина', color:'#00B5CE', ch:'А', img:'img/avatars/alina.jpg', role:'Ozon team'},
-  nastyashu:{name:'Настя ШУ', color:'#9747FF', ch:'Н', img:'img/avatars/nastya-shu.jpg', role:'гость'},
+  nastyashu:{name:'Настя ШУ', color:'#9747FF', ch:'Н', img:'img/avatars/nastya-shu.jpg', role:'Ozon team'},
   liza:  {name:'Лиза', color:'#14AE5C', ch:'Л', img:'img/avatars/liza.jpg', role:'Ozon team'},
   elyaozon:{name:'Эля', color:'#0D99FF', ch:'Э', img:'img/avatars/elya-ozon.jpg', role:'Ozon team'},
   client:{name:'Клиент', color:'#8A8A8A', ch:'К'},
@@ -394,7 +396,7 @@ const LAYERS = [
   {ic:'▦', name:'Борис + Эля (group)', toast:'Сгруппированы. Разгруппировать нельзя.'},
   {ic:'▦', name:'Лысые v2 (Борис, Денис)', toast:'Два инстанса одного компонента.'},
   {ic:'▢', name:'Даник_Драник.png', toast:'Даник с драником. Экспорт в 2x.'},
-  {ic:'▦', name:'Ozon team (Алина, Эля, Лиза)', toast:'Импортировано из прошлого проекта.'},
+  {ic:'▦', name:'Ozon team (Алина, Эля, Лиза, Настя ШУ)', toast:'Импортировано из прошлого проекта.'},
   {ic:'T', name:'НЕ УДАЛЯТЬ!!!', danger:true, toast:'Не удалять!!!'},
   {ic:'▢', name:'логотип побольше v2', toast:'Клиент просил побольше. Сделали v2. Ждём фидбек третий день.'},
   {ic:'▭', name:'Rectangle 247', toast:'Просто прямоугольник. У него всё хорошо.'},
@@ -463,8 +465,8 @@ const html = {
   comments: () => COMMENTS.map((c,i) => { const p=PEOPLE[c.who]; return `<div class="cm" data-cm="${i}">${av(c.who)}<div><b>${esc(p.name)}</b><small>${c.t}</small><p>${esc(c.text)}</p></div></div>`}).join(''),
   share: () => `<div class="dlg">
       <div class="who">${av('me')}<div><b>${esc(guestName)}</b> <em>(вы)</em><small>приглашены в файл</small></div><em>может приходить</em></div>
-      <button class="bigbtn" data-dm>Ответить оргкомитету в личку</button>
-      <p style="margin-bottom:10px">26–27.12.2026 · время и адрес пришлём в личку</p>
+      <a class="bigbtn" href="${CHAT_LINK}" target="_blank" rel="noopener">Приду! Вступить в чат гостей</a>
+      <p style="margin-bottom:10px">26–27.12.2026 · время пришлём в чат, адрес — в личку <a href="${DM_LINK}" target="_blank" rel="noopener">@kotefey</a></p>
       ${CREW.filter(k=>k!==guestKey).map(k=>{const p=PEOPLE[k];return `<div class="who">${av(k)}<div><b>${esc(p.name)}</b><small>${esc(p.role||'')}</small></div><em>${esc(p.acc||'может приходить')}</em></div>`}).join('')}
     </div>`,
 };
