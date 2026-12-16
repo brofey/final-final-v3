@@ -429,14 +429,15 @@ const VERSIONS = [
 
 /* ================= ГОСТЬ ================= */
 const qs = new URLSearchParams(location.search);
-const guestName = (qs.get('guest') || 'Гость').slice(0,24);
+const guestRaw = (qs.get('guest') || 'Гость').slice(0,24);
 const CURSOR_COLORS = ['#0D99FF','#14AE5C','#E8701F','#9747FF','#F24822','#0A35A0','#FF24BD','#00B5CE'];
 function hashColor(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return CURSOR_COLORS[h%CURSOR_COLORS.length]}
 const qc = qs.get('c');
-const guestColor = qc && /^[0-9a-f]{6}$/i.test(qc) ? '#'+qc : hashColor(guestName);
+const guestColor = qc && /^[0-9a-f]{6}$/i.test(qc) ? '#'+qc : hashColor(guestRaw);
 // ?guest=Борис → гость видит свою аватарку. Ключи: имя без пробелов, регистр не важен.
 const GUEST_KEYS = {'настя':'nastya','люба':'luba','борис':'boris','эля':'elya','денис':'denis','даник':'danik','маша':'masha','алина':'alina','настяшу':'nastyashu','лиза':'liza','эляozon':'elyaozon','эляозон':'elyaozon','эля2':'elyaozon','женя':'org'};
-const guestKey = GUEST_KEYS[guestName.toLowerCase().replace(/[\s_-]/g,'').replace(/ё/g,'е')] || null;
+const guestKey = GUEST_KEYS[guestRaw.toLowerCase().replace(/[\s_-]/g,'').replace(/ё/g,'е')] || null;
+const guestName = guestKey ? PEOPLE[guestKey].name : guestRaw;
 PEOPLE.me = {name:guestName, color:guestColor, ch:guestName[0].toUpperCase(), img: guestKey ? PEOPLE[guestKey].img : null};
 
 /* ================= HELPERS ================= */
