@@ -296,7 +296,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
         <!-- ===== COVER ===== -->
         <section class="frame" data-page="cover">
           <!-- обложка — одна картинка (рендер invite/cover-src.html скриптом invite/render_cover.py) -->
-          <img id="coverArt" class="cover-img" width="2358" height="4847" alt="Афиша: ДАШФЕСТ XXV, Международный фестиваль дизайна, 26–27.12. Друзья за праздничным столом, Даша в центре, под столом Женя, Джем и Паша. Регистрация: забери бейдж">
+          <img id="coverArt" class="cover-img" width="1179" height="2424" alt="Афиша: ДАШФЕСТ XXV, Международный фестиваль дизайна, 26–27.12. Друзья за праздничным столом, Даша в центре, под столом Женя, Джем и Паша. Регистрация: забери бейдж">
           <div class="cta cover-cta"><a class="btn" id="chatBtn" href="#" target="_blank" rel="noopener">Приду ✓ в чат гостей</a></div>
         </section>
 
@@ -753,25 +753,27 @@ document.addEventListener('keydown', e => {
 /* ================= КАРТИНКА НА ВЕСЬ ЭКРАН =================
    На телефоне зум холста конфликтует с жестами Телеграма (дёргается), поэтому:
    тап по картинке -> просмотрщик, где все жесты наши (touch-action:none) и двигается только transform. */
+const VW = 1179, VH = 2424;                               // логический размер постера в просмотрщике
 const V = {el: $('#viewer'), img: $('#vimg'), s: 1, x: 0, y: 0, fit: 1, min: 1, pts: new Map(), pinch: null, tap: 0, tx: 0, ty: 0, raf: 0};
 function vApply(){ cancelAnimationFrame(V.raf); V.raf = requestAnimationFrame(()=>{
   V.img.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.s})`;
   $('#vpct').textContent = Math.round(V.s / V.fit * 100) + '%'; }); }
 const VM = 16;                                             // поля полотна вокруг фрейма
 function vClamp(){
-  const W = innerWidth, H = innerHeight - 48, iw = V.img.naturalWidth * V.s, ih = V.img.naturalHeight * V.s;
+  const W = innerWidth, H = innerHeight - 48, iw = VW * V.s, ih = VH * V.s;
   V.x = iw <= W - 2*VM ? (W - iw) / 2 : Math.min(VM, Math.max(W - iw - VM, V.x));
   V.y = ih <= H - 2*VM ? 48 + (H - ih) / 2 : Math.min(48 + VM, Math.max(48 + H - ih - VM, V.y));
 }
-function vFit(){ const im = V.img; V.fit = (innerWidth - 2*VM) / im.naturalWidth; V.min = Math.min(V.fit, (innerHeight - 48 - 2*VM) / im.naturalHeight); }
+function vFit(){ V.fit = (innerWidth - 2*VM) / VW; V.min = Math.min(V.fit, (innerHeight - 48 - 2*VM) / VH); }
 function vZoomAt(ns, cx, cy){
   ns = Math.min(V.fit * 6, Math.max(V.min, ns));
   V.x = cx - (cx - V.x) * ns / V.s; V.y = cy - (cy - V.y) * ns / V.s; V.s = ns; vClamp(); vApply();
 }
 function openViewer(){
-  const im = V.img; im.src = $('#coverArt').src;
-  const go = () => { vFit(); V.s = V.fit; V.x = VM; V.y = 48 + VM; vClamp(); vApply(); };
-  im.complete && im.naturalWidth ? go() : (im.onload = go);
+  const im = V.img, small = $('#coverArt').src, hd = small.replace('.jpg', '-hd.jpg');
+  im.style.width = VW + 'px'; im.style.height = VH + 'px';
+  if (!im.src.endsWith(hd)) { im.src = small; const h = new Image(); h.onload = () => { im.src = hd; }; h.src = hd; }
+  vFit(); V.s = V.fit; V.x = VM; V.y = 48 + VM; vClamp(); vApply();
   V.el.classList.add('on'); $('#vhint').style.opacity = .92; setTimeout(()=>$('#vhint').style.opacity = 0, 2600);
 }
 function closeViewer(){ V.el.classList.remove('on'); V.pts.clear(); V.pinch = null; }
@@ -815,7 +817,7 @@ $('#cmCount').textContent = COMMENTS.length;
 go(PAGES.some(p=>'#'+p.id===location.hash) ? location.hash.slice(1) : 'cover');
 
 // Даша: свой текст, никаких ссылок на чат гостей (там спойлеры)
-$('#coverArt').src = IS_DASHA ? 'img/cover-v4b-dasha.jpg' : 'img/cover-v4b.jpg';
+$('#coverArt').src = IS_DASHA ? 'img/cover-v4c-dasha.jpg' : 'img/cover-v4c.jpg';
 $('#chatBtn').href = IS_DASHA ? DM_LINK : CHAT_LINK;
 if (IS_DASHA) {
   $('#chatBtn').textContent = 'Приду ✓';
