@@ -26,6 +26,8 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overscroll-behavior:none;background:#F0F0F0}
+/* iPhone сам «подкручивает» кегль мелкого текста и делает это заново после зума — отключаем */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font:13px/1.35 Inter,system-ui,sans-serif;color:var(--ui-text);background:var(--canvas);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .bal{font-family:'Balsamiq Sans',sans-serif}.cav{font-family:'Caveat',cursive;font-weight:700}
@@ -176,7 +178,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .cv-call::before{content:"";position:absolute;left:0;top:0;width:.3cqw;height:3cqw;background:var(--cobalt)}
 .cv-call.r{transform:translateX(-100%)}.cv-call.r::before{left:auto;right:0}
 .cv-date{font:900 19cqw/.8 Unbounded,sans-serif;letter-spacing:-.04em;margin-top:12cqw}
-.cv-sub{font:400 2.5cqw/1.3 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.06em;margin-top:2.6cqw}
+.cv-sub{white-space:nowrap;font:400 2.5cqw/1.3 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.06em;margin-top:2.6cqw}
 .cv-sub b{color:var(--orange);font-weight:700}
 .cv-prog{border-top:.4cqw solid var(--cobalt);margin-top:3cqw}
 .cv-row{display:grid;grid-template-columns:27cqw 1fr;align-items:baseline;border-bottom:.25cqw solid var(--cobalt);padding:2cqw 0 2.2cqw}
@@ -202,6 +204,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .zhud{position:fixed;right:10px;top:calc(var(--top) + 10px);z-index:26;display:none;align-items:center;gap:8px;background:#1E1E1E;color:#fff;border-radius:16px;padding:6px 8px 6px 12px;font-size:12px;font-weight:500;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .zhud.on{display:flex}
 .zhud button{color:#fff;background:#3a3a3a;border-radius:10px;padding:3px 8px;font-size:11.5px}
+
+/* ---------- просмотр картинки на весь экран (тап по картинке) ---------- */
+.cv-scene img{cursor:zoom-in}
+.viewer{position:fixed;inset:0;z-index:70;display:none;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
+  background:#FAE1BE url(img/paper-web.jpg) 0 0/600px auto repeat}
+.viewer.on{display:block}
+.viewer img{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;max-width:none;mix-blend-mode:multiply;-webkit-user-drag:none;pointer-events:none}
+.vbar{position:absolute;left:0;right:0;top:0;height:48px;padding:0 10px;display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid var(--ui-line);z-index:2;font-size:13px}
+.vbar b{font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbar span{color:var(--ui-muted);font-size:12px;min-width:44px;text-align:right}
+.vbar button{background:var(--figma-blue);color:#fff;font-weight:600;border-radius:6px;padding:6px 12px}
+.vhint{position:absolute;left:50%;bottom:calc(18px + var(--safe-b));transform:translateX(-50%);background:#1E1E1E;color:#fff;border-radius:16px;padding:7px 12px;font-size:12px;white-space:nowrap;opacity:.92;transition:opacity .4s;z-index:2}
 
 /* ---------- comment pins ---------- */
 .pin{position:absolute;z-index:8;transform:translate(-2px,-100%)}
@@ -383,6 +397,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div class="sheet-body" id="sheetBody"></div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="viewer" id="viewer" role="dialog" aria-label="Картинка крупно"><div class="vbar"><b>party-final-final-v7b.png</b><span id="vpct">100%</span><button id="vclose">Готово</button></div><img id="vimg" alt=""><div class="vhint" id="vhint">Щипок — приблизить, двойной тап — 250%</div></div>
 <div class="zhud" id="zhud"><span id="zpct">100%</span><button id="zreset">100%</button></div>
 
 <script>
@@ -774,29 +789,60 @@ document.addEventListener('keydown', e => {
   else if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+')) { e.preventDefault(); setZoom(Z * 1.25); }
   else if ((e.ctrlKey || e.metaKey) && e.key === '-') { e.preventDefault(); setZoom(Z / 1.25); }
 });
-let pinch = null, lastTap = 0, tapX = 0, tapY = 0, noDbl = 0;
-const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-const mid = t => [(t[0].clientX + t[1].clientX)/2, (t[0].clientY + t[1].clientY)/2];
-cv.addEventListener('touchstart', e => {
-  if (e.touches.length !== 2) return;
-  const [x, y] = mid(e.touches); pinch = {d: dist(e.touches)}; sx = null; beginPreview(x, y);
-}, {passive:true});
-cv.addEventListener('touchmove', e => {
-  if (!pinch || e.touches.length !== 2) return;
-  if (e.cancelable) e.preventDefault();
-  const [x, y] = mid(e.touches); previewZoom(prev.z0 * dist(e.touches) / pinch.d, x, y);
-}, {passive:false});
-cv.addEventListener('touchend', e => {
-  if (pinch) { if (e.touches.length < 2) { pinch = null; lastTap = 0; commitPreview(); } return; }
-  if (e.changedTouches.length !== 1 || e.target.closest('a,button,.pin')) return;
-  const t = e.changedTouches[0], now = Date.now();
-  if (now - lastTap < 300 && Math.hypot(t.clientX - tapX, t.clientY - tapY) < 30) {
-    noDbl = now; lastTap = 0; if (e.cancelable) e.preventDefault();
-    setZoom(Z === 1 ? 2.5 : 1, t.clientX, t.clientY);
-  } else { lastTap = now; tapX = t.clientX; tapY = t.clientY; }
+/* ================= КАРТИНКА НА ВЕСЬ ЭКРАН =================
+   На телефоне зум холста конфликтует с жестами Телеграма (дёргается), поэтому:
+   тап по картинке -> просмотрщик, где все жесты наши (touch-action:none) и двигается только transform. */
+const V = {el: $('#viewer'), img: $('#vimg'), s: 1, x: 0, y: 0, fit: 1, pts: new Map(), pinch: null, tap: 0, tx: 0, ty: 0, raf: 0};
+function vApply(){ cancelAnimationFrame(V.raf); V.raf = requestAnimationFrame(()=>{
+  V.img.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.s})`;
+  $('#vpct').textContent = Math.round(V.s / V.fit * 100) + '%'; }); }
+function vClamp(){
+  const W = innerWidth, H = innerHeight - 48, iw = V.img.naturalWidth * V.s, ih = V.img.naturalHeight * V.s;
+  V.x = iw <= W ? (W - iw) / 2 : Math.min(0, Math.max(W - iw, V.x));
+  V.y = ih <= H ? 48 + (H - ih) / 2 : Math.min(48, Math.max(48 + H - ih, V.y));
+}
+function vZoomAt(ns, cx, cy){
+  ns = Math.min(V.fit * 6, Math.max(V.fit, ns));
+  V.x = cx - (cx - V.x) * ns / V.s; V.y = cy - (cy - V.y) * ns / V.s; V.s = ns; vClamp(); vApply();
+}
+function openViewer(){
+  const im = V.img; im.src = $('#coverArt').src;
+  const go = () => { V.fit = Math.min(innerWidth / im.naturalWidth, (innerHeight - 48) / im.naturalHeight); V.s = V.fit; vClamp(); vApply(); };
+  im.complete && im.naturalWidth ? go() : (im.onload = go);
+  V.el.classList.add('on'); $('#vhint').style.opacity = .92; setTimeout(()=>$('#vhint').style.opacity = 0, 2600);
+}
+function closeViewer(){ V.el.classList.remove('on'); V.pts.clear(); V.pinch = null; }
+$('#coverArt').addEventListener('click', openViewer);
+$('#vclose').addEventListener('click', closeViewer);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && V.el.classList.contains('on')) closeViewer(); });
+// iOS: не даём системе масштабировать страницу поверх наших жестов
+['gesturestart','gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
+V.el.addEventListener('pointerdown', e => {
+  if (e.target.closest('.vbar')) return;
+  V.el.setPointerCapture(e.pointerId); V.pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (V.pts.size === 2) { const [a, b] = [...V.pts.values()]; V.pinch = {d: Math.hypot(a.x-b.x, a.y-b.y), s: V.s, mx: (a.x+b.x)/2, my: (a.y+b.y)/2, x: V.x, y: V.y}; }
 });
-cv.addEventListener('touchcancel', () => { if (pinch) { pinch = null; commitPreview(); } });
-cv.addEventListener('dblclick', e => { if (Date.now() - noDbl < 700 || e.target.closest('a,button,.pin')) return; setZoom(Z === 1 ? 2.5 : 1, e.clientX, e.clientY); });
+V.el.addEventListener('pointermove', e => {
+  const p = V.pts.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (V.pts.size === 2 && V.pinch) {
+    const [a, b] = [...V.pts.values()], P = V.pinch, mx = (a.x+b.x)/2, my = (a.y+b.y)/2;
+    const ns = Math.min(V.fit * 6, Math.max(V.fit * .8, P.s * Math.hypot(a.x-b.x, a.y-b.y) / P.d));
+    V.x = mx - (P.mx - P.x) * ns / P.s; V.y = my - (P.my - P.y) * ns / P.s; V.s = ns; vApply();
+  } else if (V.pts.size === 1) { V.x += dx; V.y += dy; vClamp(); vApply(); }
+});
+const vUp = e => {
+  if (!V.pts.has(e.pointerId)) return; V.pts.delete(e.pointerId);
+  if (V.pinch && V.pts.size < 2) { V.pinch = null; if (V.s < V.fit) V.s = V.fit; vClamp(); vApply(); return; }
+  if (e.type !== 'pointerup' || V.pts.size) return;
+  const now = Date.now();                                   // двойной тап: 250% <-> вписать
+  if (now - V.tap < 300 && Math.hypot(e.clientX - V.tx, e.clientY - V.ty) < 30) { V.tap = 0; vZoomAt(V.s > V.fit * 1.1 ? V.fit : V.fit * 2.5, e.clientX, e.clientY); }
+  else { V.tap = now; V.tx = e.clientX; V.ty = e.clientY; }
+};
+['pointerup','pointercancel'].forEach(t => V.el.addEventListener(t, vUp));
+V.el.addEventListener('wheel', e => { e.preventDefault(); vZoomAt(V.s * Math.exp(-e.deltaY * .01), e.clientX, e.clientY); }, {passive:false});
+addEventListener('resize', () => { if (!V.el.classList.contains('on')) return; const r = V.s / V.fit;
+  V.fit = Math.min(innerWidth / V.img.naturalWidth, (innerHeight - 48) / V.img.naturalHeight); V.s = V.fit * r; vClamp(); vApply(); });
 
 /* ================= INIT ================= */
 $('#avatars').innerHTML = av('me') + av('org') + av('jem') + `<span class="av more" data-open="share">+${CREW.length-2}</span>`;
@@ -810,7 +856,7 @@ if (IS_DASHA) {
   $('#whereCell').innerHTML = 'У нас дома <i>🏠</i>';
   setTimeout(()=>toast('С днём рождения, Даша! 🎉 Это твой фестиваль'), 900);
 } else
-setTimeout(()=>toast(matchMedia('(min-width:900px)').matches ? 'Страницы — слева, стрелки ← → листают фреймы' : 'Листай фреймы кнопками ‹ › внизу'), 900);
+setTimeout(()=>toast(matchMedia('(min-width:900px)').matches ? 'Страницы — слева, стрелки ← → листают фреймы' : 'Листай фреймы кнопками ‹ › внизу. Тапни картинку — найди себя'), 900);
 </script>
 </body>
 </html>
