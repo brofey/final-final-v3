@@ -272,9 +272,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
               <div class="xxv cr-s">XXV<svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.6L21 9.3l-5 4.4 1.6 6.9L12 17l-5.6 3.6L8 13.7 3 9.3l6.4-.7z" fill="none" stroke="#E8701F" stroke-width="2" stroke-linejoin="round"/></svg></div>
             </div>
             <div class="scene">
-              <img src="img/party-web.jpg" alt="Друзья за праздничным столом, Даша в центре с бокалом, Женя и Джем под столом">
+              <img src="img/party-web.jpg" alt="Друзья за праздничным столом, Даша в центре с бокалом, под столом Женя, Джем и Паша">
               <div class="lbl cr-s" style="right:63.5%;bottom:-6%">генпродюсер ↑</div>
-              <div class="lbl cr-s" style="left:56%;bottom:-6%">↑ охрана</div>
+              <div class="lbl cr-s" style="left:53%;bottom:-6%">↑ охрана</div>
+              <div class="lbl cr-s" style="left:75%;bottom:-6%">↑ брат</div>
             </div>
             <div class="date cr">26–27.12<small>время пришлём</small></div>
             <div class="grid cr-s">
@@ -376,6 +377,7 @@ const PEOPLE = {
   nastyashu:{name:'Настя ШУ', color:'#9747FF', ch:'Н', img:'img/avatars/nastya-shu.jpg', role:'Ozon team'},
   liza:  {name:'Лиза', color:'#14AE5C', ch:'Л', img:'img/avatars/liza.jpg', role:'Ozon team'},
   elyaozon:{name:'Эля', color:'#0D99FF', ch:'Э', img:'img/avatars/elya-ozon.jpg', role:'Ozon team'},
+  pasha: {name:'Паша', color:'#FFA629', ch:'П', img:'img/avatars/pasha.jpg', role:'брат именинницы'},
   client:{name:'Клиент', color:'#8A8A8A', ch:'К'},
 };
 
@@ -396,6 +398,7 @@ const LAYERS = [
   {ic:'▦', name:'Борис + Эля (group)', toast:'Сгруппированы. Разгруппировать нельзя.'},
   {ic:'▦', name:'Лысые v2 (Борис, Денис)', toast:'Два инстанса одного компонента.'},
   {ic:'▢', name:'Даник_Драник.png', toast:'Даник с драником. Экспорт в 2x.'},
+  {ic:'🎧', name:'Паша (младший брат, v18)', toast:'Младший брат именинницы. Под столом, в наушниках, гладит Джема. Обновился до v18 и переехал в Москву.'},
   {ic:'▦', name:'Ozon team (Алина, Эля, Лиза, Настя ШУ)', toast:'Импортировано из прошлого проекта.'},
   {ic:'T', name:'НЕ УДАЛЯТЬ!!!', danger:true, toast:'Не удалять!!!'},
   {ic:'▢', name:'логотип побольше v2', toast:'Клиент просил побольше. Сделали v2. Ждём фидбек третий день.'},
@@ -435,7 +438,7 @@ function hashColor(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;retu
 const qc = qs.get('c');
 const guestColor = qc && /^[0-9a-f]{6}$/i.test(qc) ? '#'+qc : hashColor(guestRaw);
 // ?guest=Борис → гость видит свою аватарку. Ключи: имя без пробелов, регистр не важен.
-const GUEST_KEYS = {'даша':'dasha','дашка':'dasha','настя':'nastya','люба':'luba','борис':'boris','эля':'elya','денис':'denis','даник':'danik','маша':'masha','алина':'alina','настяшу':'nastyashu','лиза':'liza','эляozon':'elyaozon','эляозон':'elyaozon','эля2':'elyaozon','женя':'org'};
+const GUEST_KEYS = {'даша':'dasha','дашка':'dasha','настя':'nastya','люба':'luba','борис':'boris','эля':'elya','денис':'denis','даник':'danik','маша':'masha','алина':'alina','настяшу':'nastyashu','лиза':'liza','эляozon':'elyaozon','эляозон':'elyaozon','эля2':'elyaozon','женя':'org','паша':'pasha','павел':'pasha'};
 const guestKey = GUEST_KEYS[guestRaw.toLowerCase().replace(/[\s_-]/g,'').replace(/ё/g,'е')] || null;
 const guestName = guestKey ? PEOPLE[guestKey].name : guestRaw;
 const IS_DASHA = guestKey === 'dasha';
@@ -445,7 +448,7 @@ PEOPLE.me = {name:guestName, color:guestColor, ch:guestName[0].toUpperCase(), im
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function av(key){const p=PEOPLE[key];return `<span class="av" style="background:${p.color}">${esc(p.ch)}${p.img?`<img src="${p.img}" alt=""${p.zoom?' class="zoom"':''} onerror="this.remove()">`:''}</span>`}
-const CREW = ['org','luba','jem','dasha','nastya','boris','elya','denis','danik','masha','alina','nastyashu','liza','elyaozon'];
+const CREW = ['org','luba','jem','dasha','nastya','boris','elya','denis','danik','masha','alina','nastyashu','liza','elyaozon','pasha'];
 let toastT;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 function dm(){ if(DM_LINK) window.open(DM_LINK,'_blank','noopener'); else toast('Напиши оргкомитету в личку — там всё расскажем'); }
