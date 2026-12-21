@@ -813,7 +813,7 @@ $('#cmCount').textContent = COMMENTS.length;
 go(PAGES.some(p=>'#'+p.id===location.hash) ? location.hash.slice(1) : 'cover');
 
 // Даша: свой текст, никаких ссылок на чат гостей (там спойлеры)
-$('#coverArt').src = IS_DASHA ? 'img/cover-v4-dasha.jpg' : 'img/cover-v4.jpg';
+$('#coverArt').src = IS_DASHA ? 'img/cover-v4b-dasha.jpg' : 'img/cover-v4b.jpg';
 $('#chatBtn').href = IS_DASHA ? DM_LINK : CHAT_LINK;
 if (IS_DASHA) {
   $('#chatBtn').textContent = 'Приду ✓';
