@@ -803,6 +803,8 @@ const vUp = e => {
   else { V.tap = now; V.tx = e.clientX; V.ty = e.clientY; }
 };
 ['pointerup','pointercancel'].forEach(t => V.el.addEventListener(t, vUp));
+// Телеграм сворачивает окно свайпом вниз: внутри просмотрщика любое движение пальца — наше
+V.el.addEventListener('touchmove', e => { if (e.cancelable && !e.target.closest('.vbar')) e.preventDefault(); }, {passive:false});
 V.el.addEventListener('wheel', e => { e.preventDefault(); vZoomAt(V.s * Math.exp(-e.deltaY * .01), e.clientX, e.clientY); }, {passive:false});
 addEventListener('resize', () => { if (!V.el.classList.contains('on')) return; const r = V.s / V.fit;
   vFit(); V.s = V.fit * r; vClamp(); vApply(); });
