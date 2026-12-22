@@ -9,7 +9,7 @@
 <meta property="og:title" content="ДАШФЕСТ_XXV_final_final_v3.fig">
 <meta property="og:description" content="Оргкомитет ДАШФЕСТ пригласил вас в файл. Доступ: может приходить">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://brofey.github.io/final-final-v3/img/party-og-v4.jpg">
+<meta property="og:image" content="https://brofey.github.io/final-final-v3/img/party-og-v5.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
@@ -296,7 +296,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
         <!-- ===== COVER ===== -->
         <section class="frame" data-page="cover">
           <!-- обложка — одна картинка (рендер invite/cover-src.html скриптом invite/render_cover.py) -->
-          <img id="coverArt" class="cover-img" width="1179" height="2424" alt="Афиша: ДАШФЕСТ XXV, Международный фестиваль дизайна, 26–27.12. Друзья за праздничным столом, Даша в центре, под столом Женя, Джем и Паша. Регистрация: забери бейдж">
+          <img id="coverArt" class="cover-img" width="1179" height="2402" alt="Афиша: ДАШФЕСТ XXV, Международный фестиваль дизайна, 26–27.12. Друзья за праздничным столом, Даша в центре, под столом Женя, Джем и Паша. Регистрация: забери бейдж">
           <div class="cta cover-cta"><a class="btn" id="chatBtn" href="#" target="_blank" rel="noopener">Приду ✓ в чат гостей</a></div>
         </section>
 
@@ -396,7 +396,7 @@ const PEOPLE = {
 
 // Комменты-пины: x/y в % от фрейма
 const COMMENTS = [
-  {page:'cover',   who:'jem',    t:'2 мин', text:'гав. одобряю', x:79, y:51.5},
+  {page:'cover',   who:'jem',    t:'2 мин', text:'гав. одобряю', x:80, y:53.3},
   {page:'cover',   who:'client', t:'5 мин', text:'А можно день рождения поярче?', x:89, y:24},
   {page:'dress',   who:'jem',    t:'вчера', text:'я пойду в шерсти', x:82, y:22},
   {page:'route',   who:'jem',    t:'вчера', text:'охраняю адрес. гав.', x:75, y:52},
@@ -817,7 +817,7 @@ $('#cmCount').textContent = COMMENTS.length;
 go(PAGES.some(p=>'#'+p.id===location.hash) ? location.hash.slice(1) : 'cover');
 
 // Даша: свой текст, никаких ссылок на чат гостей (там спойлеры)
-$('#coverArt').src = IS_DASHA ? 'img/cover-v4c-dasha.jpg' : 'img/cover-v4c.jpg';
+$('#coverArt').src = IS_DASHA ? 'img/cover-v5-dasha.jpg' : 'img/cover-v5.jpg';
 $('#chatBtn').href = IS_DASHA ? DM_LINK : CHAT_LINK;
 if (IS_DASHA) {
   $('#chatBtn').textContent = 'Приду ✓';
